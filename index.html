@@ -145,7 +145,7 @@ function render(){
  qs('#ds').textContent=t.dis;
 }
 
-function open(id){qs('#bk').classList.add('o');qs(id).classList.add('o')}
+function showSheet(id){qs('#bk').classList.add('o');qs(id).classList.add('o')}
 function closeAll(){qs('#bk').classList.remove('o');qs('#sh').classList.remove('o');qs('#st').classList.remove('o')}
 function tidy(k){const e=S.days[k];if(e&&!e.p&&!(e.s&&e.s.length)&&!e.n)delete S.days[k]}
 
@@ -162,7 +162,7 @@ function sheet(k){sel=k;const t=L(),e=S.days[k]||{},st=stats();
  qs('#sh').querySelectorAll('.ch button').forEach(b=>b.onclick=()=>{const x=S.days[k]=S.days[k]||{},i=+b.dataset.i;x.s=x.s||[];
   x.s=x.s.includes(i)?x.s.filter(v=>v!==i):x.s.concat(i);tidy(k);save();render();sheet(k)});
  qs('#b3').onclick=()=>{const x=S.days[k]=S.days[k]||{};x.n=qs('#nt').value.trim();if(!x.n)delete x.n;tidy(k);save();render();closeAll()};
- open('#sh')}
+ showSheet('#sh')}
 
 function settings(){const t=L();
  qs('#st').innerHTML='<h2>'+t.set+'</h2>'
@@ -174,7 +174,7 @@ function settings(){const t=L();
  qs('#lg2').onclick=()=>{S.lang=S.lang==='si'?'en':'si';save();render();settings()};
  if(db)qs('#sy').onclick=()=>{if(user)signOut();else signIn()};
  qs('#ok').onclick=()=>{S.cycle=Math.min(45,Math.max(21,+qs('#c1').value||28));S.plen=Math.min(10,Math.max(2,+qs('#c2').value||5));save();render();closeAll()};
- open('#st')}
+ showSheet('#st')}
 
 /* ---- Firebase ---- */
 function initFB(){if(!FB.apiKey)return;const n=['app','auth','firestore'];let i=0;
