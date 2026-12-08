@@ -91,7 +91,7 @@ si:{
  s:['😣 වේදනාව','🤕 හිසරදය','😢 මනෝභාවය','🎈 ආමාශය පිපීම','😴 වෙහෙස','🩸 වැඩි ගලනය'],
  dis:'අනුමාන සටහන් පමණි. වෛද්‍ය උපදෙස් හෝ ගර්භනිරෝධයක් නොවේ.'}};
 
-const $=s=>document.querySelector(s),pad=n=>String(n).padStart(2,'0');
+const qs=s=>document.querySelector(s),pad=n=>String(n).padStart(2,'0');
 const fmt=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const parse=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
 const addD=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
@@ -126,54 +126,54 @@ function predict(){const st=stats(),m={};if(!st.last)return{m,st,next:null};
 function render(){
  const t=L(),{m,st,next,lo,hi}=predict(),today=fmt(new Date());
  document.documentElement.lang=S.lang==='si'?'si':'en';
- $('#mo').textContent=t.mn[view.getMonth()]+' '+view.getFullYear();
- $('#wd').innerHTML=t.wd.map(x=>'<div class="wd">'+x+'</div>').join('');
+ qs('#mo').textContent=t.mn[view.getMonth()]+' '+view.getFullYear();
+ qs('#wd').innerHTML=t.wd.map(x=>'<div class="wd">'+x+'</div>').join('');
  const first=view.getDay(),dim=new Date(view.getFullYear(),view.getMonth()+1,0).getDate();
  let h='';for(let i=0;i<first;i++)h+='<div></div>';
  for(let d=1;d<=dim;d++){const k=view.getFullYear()+'-'+pad(view.getMonth()+1)+'-'+pad(d),e=S.days[k]||{};
   const c=(e.p?'p':m[k]||'')+(k===today?' t':'');
   h+='<button class="d '+c+'" data-k="'+k+'">'+d+((e.n||(e.s&&e.s.length))?'<i></i>':'')+'</button>'}
- $('#gr').innerHTML=h;
- $('#lg').innerHTML='<span><s style="background:var(--pk)"></s>'+t.per+'</span><span><s style="background:var(--pkl);border:1px dashed var(--pk)"></s>'+t.pred+'</span><span><s style="border:2px dotted var(--pk)"></s>'+t.pr+'</span><span><s style="background:var(--fer)"></s>'+t.fert+'</span><span><s style="background:var(--fer);border:2px solid var(--ov)"></s>'+t.ovu+'</span>';
- if(!st.last)$('#info').innerHTML='<div><span>'+t.none+'</span></div>';
+ qs('#gr').innerHTML=h;
+ qs('#lg').innerHTML='<span><s style="background:var(--pk)"></s>'+t.per+'</span><span><s style="background:var(--pkl);border:1px dashed var(--pk)"></s>'+t.pred+'</span><span><s style="border:2px dotted var(--pk)"></s>'+t.pr+'</span><span><s style="background:var(--fer)"></s>'+t.fert+'</span><span><s style="background:var(--fer);border:2px solid var(--ov)"></s>'+t.ovu+'</span>';
+ if(!st.last)qs('#info').innerHTML='<div><span>'+t.none+'</span></div>';
  else{const cd=diff(st.last,today)+1,nd=next?diff(today,next):'-';
   const dm=k=>{const d=parse(k);return t.mn[d.getMonth()]+' '+d.getDate()};
-  $('#info').innerHTML='<div><b>'+(cd>0?cd:'-')+'</b><span>'+t.cd+'</span></div><div><b>'+(nd<0?'+'+(-nd):nd)+'</b><span>'+(nd<0?t.late:t.nx+' ('+t.days+')')+'</span></div><div><b>'+st.cyc+'</b><span>'+t.avg+'</span></div>'
+  qs('#info').innerHTML='<div><b>'+(cd>0?cd:'-')+'</b><span>'+t.cd+'</span></div><div><b>'+(nd<0?'+'+(-nd):nd)+'</b><span>'+(nd<0?t.late:t.nx+' ('+t.days+')')+'</span></div><div><b>'+st.cyc+'</b><span>'+t.avg+'</span></div>'
   +(next&&lo!==hi?'<p style="flex-basis:100%;margin:4px 0 0;font-size:12px;color:var(--mut)">'+t.rng+': '+dm(lo)+' – '+dm(hi)+'</p>':'')
   +(st.irr?'<p style="flex-basis:100%;margin:0;font-size:12px;color:var(--pk)">'+t.irr+'</p>':'')}
- $('#lt').textContent=t.lt;$('#gl').textContent=t.lgin;$('#sk').textContent=t.skip;
- $('#ds').textContent=t.dis;
+ qs('#lt').textContent=t.lt;qs('#gl').textContent=t.lgin;qs('#sk').textContent=t.skip;
+ qs('#ds').textContent=t.dis;
 }
 
-function open(id){$('#bk').classList.add('o');$(id).classList.add('o')}
-function closeAll(){$('#bk').classList.remove('o');$('#sh').classList.remove('o');$('#st').classList.remove('o')}
+function open(id){qs('#bk').classList.add('o');qs(id).classList.add('o')}
+function closeAll(){qs('#bk').classList.remove('o');qs('#sh').classList.remove('o');qs('#st').classList.remove('o')}
 function tidy(k){const e=S.days[k];if(e&&!e.p&&!(e.s&&e.s.length)&&!e.n)delete S.days[k]}
 
 function sheet(k){sel=k;const t=L(),e=S.days[k]||{},st=stats();
  const pd=parse(k),dt=t.wdf[pd.getDay()]+', '+t.mn[pd.getMonth()]+' '+pd.getDate();
- $('#sh').innerHTML='<h2>'+dt+'</h2>'
+ qs('#sh').innerHTML='<h2>'+dt+'</h2>'
  +'<button class="bt'+(e.p?' on':'')+'" id="b1">🩸 '+t.pd+'</button>'
  +'<button class="bt" id="b2">'+t.mk(st.pl)+'</button>'
  +'<b style="font-size:13px">'+t.sym+'</b><div class="ch">'+t.s.map((x,i)=>'<button data-i="'+i+'" class="'+((e.s||[]).includes(i)?'on':'')+'">'+x+'</button>').join('')+'</div>'
  +'<textarea id="nt" placeholder="'+t.note+'">'+(e.n||'')+'</textarea>'
  +'<button class="bt f" id="b3">'+t.done+'</button>';
- $('#b1').onclick=()=>{const x=S.days[k]=S.days[k]||{};x.p=x.p?0:1;tidy(k);save();render();sheet(k)};
- $('#b2').onclick=()=>{for(let i=0;i<st.pl;i++){const kk=fmt(addD(parse(k),i)),x=S.days[kk]=S.days[kk]||{};x.p=1}save();render();sheet(k)};
- $('#sh').querySelectorAll('.ch button').forEach(b=>b.onclick=()=>{const x=S.days[k]=S.days[k]||{},i=+b.dataset.i;x.s=x.s||[];
+ qs('#b1').onclick=()=>{const x=S.days[k]=S.days[k]||{};x.p=x.p?0:1;tidy(k);save();render();sheet(k)};
+ qs('#b2').onclick=()=>{for(let i=0;i<st.pl;i++){const kk=fmt(addD(parse(k),i)),x=S.days[kk]=S.days[kk]||{};x.p=1}save();render();sheet(k)};
+ qs('#sh').querySelectorAll('.ch button').forEach(b=>b.onclick=()=>{const x=S.days[k]=S.days[k]||{},i=+b.dataset.i;x.s=x.s||[];
   x.s=x.s.includes(i)?x.s.filter(v=>v!==i):x.s.concat(i);tidy(k);save();render();sheet(k)});
- $('#b3').onclick=()=>{const x=S.days[k]=S.days[k]||{};x.n=$('#nt').value.trim();if(!x.n)delete x.n;tidy(k);save();render();closeAll()};
+ qs('#b3').onclick=()=>{const x=S.days[k]=S.days[k]||{};x.n=qs('#nt').value.trim();if(!x.n)delete x.n;tidy(k);save();render();closeAll()};
  open('#sh')}
 
 function settings(){const t=L();
- $('#st').innerHTML='<h2>'+t.set+'</h2>'
+ qs('#st').innerHTML='<h2>'+t.set+'</h2>'
  +'<label>'+t.cyc+'<input type="number" id="c1" min="21" max="45" value="'+S.cycle+'"></label>'
  +'<label>'+t.pl+'<input type="number" id="c2" min="2" max="10" value="'+S.plen+'"></label>'
  +'<button class="bt" id="lg2">'+t.lang+'</button>'
  +(db?'<button class="bt" id="sy">'+(user?t.sout+' ('+t.synced+(user.displayName||user.email)+')':t.sin)+'</button>':'')
  +'<button class="bt f" id="ok">'+t.done+'</button>';
- $('#lg2').onclick=()=>{S.lang=S.lang==='si'?'en':'si';save();render();settings()};
- if(db)$('#sy').onclick=()=>{if(user)signOut();else signIn()};
- $('#ok').onclick=()=>{S.cycle=Math.min(45,Math.max(21,+$('#c1').value||28));S.plen=Math.min(10,Math.max(2,+$('#c2').value||5));save();render();closeAll()};
+ qs('#lg2').onclick=()=>{S.lang=S.lang==='si'?'en':'si';save();render();settings()};
+ if(db)qs('#sy').onclick=()=>{if(user)signOut();else signIn()};
+ qs('#ok').onclick=()=>{S.cycle=Math.min(45,Math.max(21,+qs('#c1').value||28));S.plen=Math.min(10,Math.max(2,+qs('#c2').value||5));save();render();closeAll()};
  open('#st')}
 
 /* ---- Firebase ---- */
@@ -181,10 +181,10 @@ function initFB(){if(!FB.apiKey)return;const n=['app','auth','firestore'];let i=
  (function nx(){if(i>=n.length)return go();const s=document.createElement('script');
   s.src='https://www.gstatic.com/firebasejs/10.12.2/firebase-'+n[i++]+'-compat.js';s.onload=nx;document.head.appendChild(s)})()}
 let unsub=null;
-function authUI(){const lo=$('#lo');
- if(user||localStorage.getItem('skip'))lo.classList.remove('o');else{lo.classList.add('o');$('#lb').style.visibility='visible'}}
-function showErr(m){$('#le').textContent=m;if(!$('#lo').classList.contains('o'))alert(m)}
-function signIn(){$('#le').textContent='';const p=new firebase.auth.GoogleAuthProvider();
+function authUI(){const lo=qs('#lo');
+ if(user||localStorage.getItem('skip'))lo.classList.remove('o');else{lo.classList.add('o');qs('#lb').style.visibility='visible'}}
+function showErr(m){qs('#le').textContent=m;if(!qs('#lo').classList.contains('o'))alert(m)}
+function signIn(){qs('#le').textContent='';const p=new firebase.auth.GoogleAuthProvider();
  firebase.auth().signInWithPopup(p).catch(e=>{
   if(e.code==='auth/popup-blocked'||e.code==='auth/operation-not-supported-in-this-environment')firebase.auth().signInWithRedirect(p).catch(x=>showErr(x.code));
   else if(e.code!=='auth/popup-closed-by-user'&&e.code!=='auth/cancelled-popup-request')showErr((e.code||'error')+' - '+(e.message||''))})}
@@ -198,12 +198,12 @@ function go(){firebase.initializeApp(FB);db=firebase.firestore();firebase.auth()
     else if((c.t||0)<(S.t||0))db.doc('users/'+u.uid).set(S)}
    else db.doc('users/'+u.uid).set(S)})})}
 
-$('#gr').onclick=e=>{const b=e.target.closest('.d');if(b)sheet(b.dataset.k)};
-$('#pv').onclick=()=>{view.setMonth(view.getMonth()-1);render()};
-$('#nx').onclick=()=>{view.setMonth(view.getMonth()+1);render()};
-$('#gear').onclick=settings;$('#bk').onclick=closeAll;
-$('#gl').onclick=()=>{if(location.protocol==='file:')showErr('Open the site from your https GitHub Pages link. Google login does not work when the file is opened directly.');else if(db)signIn();else showErr('Firebase did not load. Check the internet connection and try again.')};
-$('#sk').onclick=()=>{localStorage.setItem('skip','1');authUI()};
-if(FB.apiKey&&!localStorage.getItem('skip')){$('#lo').classList.add('o');$('#lb').style.visibility='hidden';setTimeout(()=>{if(!user)$('#lb').style.visibility='visible'},6000)}
+qs('#gr').onclick=e=>{const b=e.target.closest('.d');if(b)sheet(b.dataset.k)};
+qs('#pv').onclick=()=>{view.setMonth(view.getMonth()-1);render()};
+qs('#nx').onclick=()=>{view.setMonth(view.getMonth()+1);render()};
+qs('#gear').onclick=settings;qs('#bk').onclick=closeAll;
+qs('#gl').onclick=()=>{if(location.protocol==='file:')showErr('Open the site from your https GitHub Pages link. Google login does not work when the file is opened directly.');else if(db)signIn();else showErr('Firebase did not load. Check the internet connection and try again.')};
+qs('#sk').onclick=()=>{localStorage.setItem('skip','1');authUI()};
+if(FB.apiKey&&!localStorage.getItem('skip')){qs('#lo').classList.add('o');qs('#lb').style.visibility='hidden';setTimeout(()=>{if(!user)qs('#lb').style.visibility='visible'},6000)}
 render();initFB();
 </script></body></html>
