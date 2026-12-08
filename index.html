@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#e11d74">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Cycle Calendar</title>
+<link rel="manifest" href="manifest.json"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-title" content="Cycle Calendar"><meta name="apple-mobile-web-app-status-bar-style" content="default">
+<style>
+:root{--bg:#fff5f8;--card:#fff;--tx:#3a1d2b;--mut:#8a6577;--pk:#e11d74;--pkl:#fde0ec;--fer:#d8f1e6;--fg:#0f9d6b;--ov:#7c3aed;--bd:#f3d3e0}
+@media(prefers-color-scheme:dark){:root{--bg:#1c1118;--card:#2a1a24;--tx:#fbe9f1;--mut:#c49bb0;--pkl:#4a2036;--fer:#17372c;--bd:#4a2f3d}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,"Noto Sans Sinhala",Segoe UI,Roboto,sans-serif}
+body{padding:env(safe-area-inset-top) 12px calc(env(safe-area-inset-bottom) + 20px);max-width:480px;margin:0 auto}
+header{display:flex;align-items:center;justify-content:space-between;padding:14px 4px}
+h1{font-size:20px;margin:0;color:var(--pk)}
+button{font:inherit;color:inherit;cursor:pointer}
+.ib{background:var(--card);border:1px solid var(--bd);border-radius:12px;width:40px;height:40px;font-size:18px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:14px;margin-bottom:12px}
+.info{display:flex;flex-wrap:wrap;gap:10px;text-align:center}
+.info div{flex:1}.info b{display:block;font-size:26px;color:var(--pk)}.info span{font-size:12px;color:var(--mut)}
+.nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.nav strong{font-size:17px}
+.g{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.wd{font-size:11px;text-align:center;color:var(--mut);padding:4px 0}
+.d{aspect-ratio:1;border:2px solid transparent;border-radius:50%;background:none;font-size:15px;position:relative;display:flex;align-items:center;justify-content:center;padding:0}
+.d.p{background:var(--pk);color:#fff;font-weight:700}
+.d.pp{background:var(--pkl);border:2px dashed var(--pk)}
+.d.fe{background:var(--fer)}
+.d.ov{background:var(--fer);border-color:var(--ov);font-weight:700}
+.d.t{box-shadow:0 0 0 2px var(--tx)}
+.d i{position:absolute;bottom:3px;width:5px;height:5px;border-radius:50%;background:var(--ov)}
+.d.p i{background:#fff}
+.lg{display:flex;flex-wrap:wrap;gap:8px 14px;font-size:12px;color:var(--mut);margin-top:10px}
+.lg s{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-1px;margin-right:4px;text-decoration:none}
+.sh{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-radius:22px 22px 0 0;box-shadow:0 -8px 30px rgba(0,0,0,.25);padding:18px 16px calc(env(safe-area-inset-bottom) + 16px);max-width:480px;margin:0 auto;transform:translateY(110%);transition:transform .25s;z-index:5;max-height:85vh;overflow:auto}
+.sh.o{transform:none}
+.sh h2{margin:0 0 12px;font-size:17px}
+.bt{width:100%;padding:12px;border-radius:12px;border:1px solid var(--pk);background:none;color:var(--pk);font-weight:600;margin-bottom:8px}
+.bt.on,.bt.f{background:var(--pk);color:#fff}
+.ch{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.ch button{padding:7px 11px;border-radius:20px;border:1px solid var(--bd);background:none;font-size:13px}
+.ch button.on{background:var(--pkl);border-color:var(--pk)}
+textarea,input[type=number]{width:100%;padding:10px;border-radius:12px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font:inherit}
+textarea{min-height:64px;resize:vertical;margin-bottom:10px}
+label{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px;font-size:14px}
+label input{width:90px}
+.nt{font-size:11px;color:var(--mut);text-align:center;margin-top:6px}
+.bk{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:4;display:none}.bk.o{display:block}
+.d.pr{border:2px dotted var(--pk)}
+.lo{position:fixed;inset:0;z-index:9;background:var(--bg);display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center}.lo.o{display:flex}
+.lo img{width:120px;height:120px;border-radius:28px;box-shadow:0 8px 24px rgba(225,29,116,.35)}
+#lb{width:100%;max-width:340px}#sk{background:none;border:0;color:var(--mut);font-size:13px;text-decoration:underline;margin-top:6px}
+</style></head><body>
+<header><h1 id="ti">🌸 Cycle Calendar</h1><button class="ib" id="gear">⚙︎</button></header>
+<div class="card info" id="info"></div>
+<div class="card">
+ <div class="nav"><button class="ib" id="pv">‹</button><strong id="mo"></strong><button class="ib" id="nx">›</button></div>
+ <div class="g" id="wd"></div><div class="g" id="gr"></div>
+ <div class="lg" id="lg"></div>
+</div>
+<p class="nt" id="ds"></p>
+<div class="lo" id="lo"><img src="icon.png" alt=""><h1>Cycle Calendar</h1><p id="lt" style="color:var(--mut);margin:0"></p><div id="lb"><button class="bt f" id="gl"></button><button id="sk"></button></div></div>
+<div class="bk" id="bk"></div>
+<div class="sh" id="sh"></div>
+<div class="sh" id="st"></div>
+<script>
+/* ---- Optional Firebase (fill to enable sync across phones). Leave apiKey empty = local only ---- */
+const FB={apiKey:"AIzaSyB21Nw86sViIpB63COilKZ_HxO4EvjYGkY",authDomain:"period-day.firebaseapp.com",projectId:"period-day",storageBucket:"period-day.firebasestorage.app",messagingSenderId:"128780975187",appId:"1:128780975187:web:e5a6a1f08bdd8a36505aa6"};
+
+const T={en:{
+ wd:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],wdf:['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],
+ mn:['January','February','March','April','May','June','July','August','September','October','November','December'],
+ lt:'Sign in to keep your data safe and synced',lgin:'Continue with Google',skip:'Continue without login (this phone only)',
+ late:'days late',pr:'Possible',avg:'Avg cycle',rng:'Expected window',irr:'Your cycle varies quite a lot, so these dates are a wide estimate.',per:'Period',pred:'Predicted',fert:'Fertile',ovu:'Ovulation',
+ cd:'Cycle day',nx:'Next period in',days:'days',tod:'Today',none:'Tap a day and mark your period start',
+ pd:'Period day',mk:n=>'Period started here (mark '+n+' days)',sym:'Symptoms',note:'Note',done:'Done',
+ set:'Settings',cyc:'Cycle length (days)',pl:'Period length (days)',lang:'සිංහල',
+ sin:'Sign in with Google to sync',sout:'Sign out',synced:'Synced as ',
+ s:['😣 Cramps','🤕 Headache','😢 Mood','🎈 Bloating','😴 Tired','🩸 Heavy flow'],
+ dis:'Predictions are estimates only, not medical advice or birth control.'},
+si:{
+ wd:['ඉරි','සඳු','අඟ','බදා','බ්‍රහ','සිකු','සෙන'],wdf:['ඉරිදා','සඳුදා','අඟහරුවාදා','බදාදා','බ්‍රහස්පතින්දා','සිකුරාදා','සෙනසුරාදා'],
+ mn:['ජනවාරි','පෙබරවාරි','මාර්තු','අප්‍රේල්','මැයි','ජූනි','ජූලි','අගෝස්තු','සැප්තැම්බර්','ඔක්තෝබර්','නොවැම්බර්','දෙසැම්බර්'],
+ lt:'ඔබේ දත්ත ආරක්ෂිතව sync කර තබා ගැනීමට ඇතුල් වන්න',lgin:'Google වලින් ඇතුල් වන්න',skip:'ලොග් නොවී ඉදිරියට (මෙම ෆෝන් එකේ පමණි)',
+ late:'දින ප්‍රමාදයි',pr:'විය හැකි',avg:'සාමාන්‍ය චක්‍රය',rng:'අපේක්ෂිත කාල සීමාව',irr:'ඔබේ චක්‍රය හොඳටම වෙනස් වන නිසා මෙම දින පුළුල් අනුමානයකි.',per:'ඔසප් දින',pred:'අපේක්ෂිත',fert:'සරුසාර කාලය',ovu:'ඩිම්බ මෝචනය',
+ cd:'චක්‍ර දිනය',nx:'ඊළඟ ඔසප් වීමට',days:'දින',tod:'අද',none:'දිනයක් ඔබා ඔසප් ආරම්භය සලකුණු කරන්න',
+ pd:'ඔසප් දිනයක්',mk:n=>'මෙතැන් සිට ආරම්භ ('+n+' දින සලකුණු කරන්න)',sym:'රෝග ලක්ෂණ',note:'සටහන',done:'හරි',
+ set:'සැකසුම්',cyc:'චක්‍ර දිග (දින)',pl:'ඔසප් දින ගණන',lang:'English',
+ sin:'Google වලින් ඇතුල් වී sync කරන්න',sout:'ඉවත් වන්න',synced:'Sync වී ඇත: ',
+ s:['😣 වේදනාව','🤕 හිසරදය','😢 මනෝභාවය','🎈 ආමාශය පිපීම','😴 වෙහෙස','🩸 වැඩි ගලනය'],
+ dis:'අනුමාන සටහන් පමණි. වෛද්‍ය උපදෙස් හෝ ගර්භනිරෝධයක් නොවේ.'}};
+
+const $=s=>document.querySelector(s),pad=n=>String(n).padStart(2,'0');
+const fmt=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parse=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
+const addD=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const diff=(a,b)=>Math.round((parse(b)-parse(a))/864e5);
+const DEF=()=>({days:{},cycle:28,plen:5,lang:'si',t:0});
+function load(){try{return Object.assign(DEF(),JSON.parse(localStorage.getItem('cyc')||'{}'))}catch(e){return DEF()}}
+let S=load(),view=new Date(),user=null,db=null,sel=null;
+view.setDate(1);
+const L=()=>T[S.lang];
+function save(){S.t=Date.now();try{localStorage.setItem('cyc',JSON.stringify(S))}catch(e){}
+ if(user&&db)db.doc('users/'+user.uid).set(S).catch(console.error)}
+
+function groups(){const ds=Object.keys(S.days).filter(k=>S.days[k].p).sort(),g=[];
+ ds.forEach(k=>{const l=g[g.length-1];if(l&&diff(l.e,k)===1){l.e=k;l.n++}else g.push({s:k,e:k,n:1})});return g}
+function stats(){const g=groups(),gaps=[];
+ for(let i=1;i<g.length;i++){const d=diff(g[i-1].s,g[i].s);if(d>=15&&d<=60)gaps.push(d)}
+ const r=gaps.slice(-6);let cyc=S.cycle,mn,mx;
+ if(r.length){let w=0,sum=0;r.forEach((v,i)=>{w+=i+1;sum+=v*(i+1)});cyc=Math.round(sum/w);mn=Math.min(...r);mx=Math.max(...r)}
+ else{mn=mx=cyc}
+ if(r.length<3){mn=Math.min(mn,cyc-2);mx=Math.max(mx,cyc+2)}
+ const lp=g.slice(-6),pl=lp.length?Math.round(lp.reduce((a,b)=>a+b.n,0)/lp.length):S.plen;
+ return{cyc,mn,mx,pl,irr:r.length>=2&&mx-mn>7,last:g.length?g[g.length-1].s:null}}
+function predict(){const st=stats(),m={};if(!st.last)return{m,st,next:null};
+ const today=fmt(new Date()),base=parse(st.last),at=n=>fmt(addD(base,n));let next=null,lo=null,hi=null;
+ for(let k=1;k<=8;k++){
+  if(!next&&at(k*st.mx)>=today){next=at(k*st.cyc);lo=at(k*st.mn);hi=at(k*st.mx)}
+  if(k<=3)for(let i=k*st.mn;i<=k*st.mx+st.pl-1;i++)m[at(i)]='pr'}
+ for(let k=1;k<=6;k++){const b=(k-1)*st.cyc;for(let i=b+st.mn-18;i<=b+st.mx-11;i++){const x=at(i);if(!m[x])m[x]='fe'}}
+ for(let k=1;k<=8;k++)for(let i=0;i<st.pl;i++)m[at(k*st.cyc+i)]='pp';
+ for(let k=1;k<=6;k++){const x=at(k*st.cyc-14);if(m[x]!=='pp')m[x]='ov'}
+ return{m,st,next,lo,hi}}
+function render(){
+ const t=L(),{m,st,next,lo,hi}=predict(),today=fmt(new Date());
+ document.documentElement.lang=S.lang==='si'?'si':'en';
+ $('#mo').textContent=t.mn[view.getMonth()]+' '+view.getFullYear();
+ $('#wd').innerHTML=t.wd.map(x=>'<div class="wd">'+x+'</div>').join('');
+ const first=view.getDay(),dim=new Date(view.getFullYear(),view.getMonth()+1,0).getDate();
+ let h='';for(let i=0;i<first;i++)h+='<div></div>';
+ for(let d=1;d<=dim;d++){const k=view.getFullYear()+'-'+pad(view.getMonth()+1)+'-'+pad(d),e=S.days[k]||{};
+  const c=(e.p?'p':m[k]||'')+(k===today?' t':'');
+  h+='<button class="d '+c+'" data-k="'+k+'">'+d+((e.n||(e.s&&e.s.length))?'<i></i>':'')+'</button>'}
+ $('#gr').innerHTML=h;
+ $('#lg').innerHTML='<span><s style="background:var(--pk)"></s>'+t.per+'</span><span><s style="background:var(--pkl);border:1px dashed var(--pk)"></s>'+t.pred+'</span><span><s style="border:2px dotted var(--pk)"></s>'+t.pr+'</span><span><s style="background:var(--fer)"></s>'+t.fert+'</span><span><s style="background:var(--fer);border:2px solid var(--ov)"></s>'+t.ovu+'</span>';
+ if(!st.last)$('#info').innerHTML='<div><span>'+t.none+'</span></div>';
+ else{const cd=diff(st.last,today)+1,nd=next?diff(today,next):'-';
+  const dm=k=>{const d=parse(k);return t.mn[d.getMonth()]+' '+d.getDate()};
+  $('#info').innerHTML='<div><b>'+(cd>0?cd:'-')+'</b><span>'+t.cd+'</span></div><div><b>'+(nd<0?'+'+(-nd):nd)+'</b><span>'+(nd<0?t.late:t.nx+' ('+t.days+')')+'</span></div><div><b>'+st.cyc+'</b><span>'+t.avg+'</span></div>'
+  +(next&&lo!==hi?'<p style="flex-basis:100%;margin:4px 0 0;font-size:12px;color:var(--mut)">'+t.rng+': '+dm(lo)+' – '+dm(hi)+'</p>':'')
+  +(st.irr?'<p style="flex-basis:100%;margin:0;font-size:12px;color:var(--pk)">'+t.irr+'</p>':'')}
+ $('#lt').textContent=t.lt;$('#gl').textContent=t.lgin;$('#sk').textContent=t.skip;
+ $('#ds').textContent=t.dis;
+}
+
+function open(id){$('#bk').classList.add('o');$(id).classList.add('o')}
+function closeAll(){$('#bk').classList.remove('o');$('#sh').classList.remove('o');$('#st').classList.remove('o')}
+function tidy(k){const e=S.days[k];if(e&&!e.p&&!(e.s&&e.s.length)&&!e.n)delete S.days[k]}
+
+function sheet(k){sel=k;const t=L(),e=S.days[k]||{},st=stats();
+ const pd=parse(k),dt=t.wdf[pd.getDay()]+', '+t.mn[pd.getMonth()]+' '+pd.getDate();
+ $('#sh').innerHTML='<h2>'+dt+'</h2>'
+ +'<button class="bt'+(e.p?' on':'')+'" id="b1">🩸 '+t.pd+'</button>'
+ +'<button class="bt" id="b2">'+t.mk(st.pl)+'</button>'
+ +'<b style="font-size:13px">'+t.sym+'</b><div class="ch">'+t.s.map((x,i)=>'<button data-i="'+i+'" class="'+((e.s||[]).includes(i)?'on':'')+'">'+x+'</button>').join('')+'</div>'
+ +'<textarea id="nt" placeholder="'+t.note+'">'+(e.n||'')+'</textarea>'
+ +'<button class="bt f" id="b3">'+t.done+'</button>';
+ $('#b1').onclick=()=>{const x=S.days[k]=S.days[k]||{};x.p=x.p?0:1;tidy(k);save();render();sheet(k)};
+ $('#b2').onclick=()=>{for(let i=0;i<st.pl;i++){const kk=fmt(addD(parse(k),i)),x=S.days[kk]=S.days[kk]||{};x.p=1}save();render();sheet(k)};
+ $('#sh').querySelectorAll('.ch button').forEach(b=>b.onclick=()=>{const x=S.days[k]=S.days[k]||{},i=+b.dataset.i;x.s=x.s||[];
+  x.s=x.s.includes(i)?x.s.filter(v=>v!==i):x.s.concat(i);tidy(k);save();render();sheet(k)});
+ $('#b3').onclick=()=>{const x=S.days[k]=S.days[k]||{};x.n=$('#nt').value.trim();if(!x.n)delete x.n;tidy(k);save();render();closeAll()};
+ open('#sh')}
+
+function settings(){const t=L();
+ $('#st').innerHTML='<h2>'+t.set+'</h2>'
+ +'<label>'+t.cyc+'<input type="number" id="c1" min="21" max="45" value="'+S.cycle+'"></label>'
+ +'<label>'+t.pl+'<input type="number" id="c2" min="2" max="10" value="'+S.plen+'"></label>'
+ +'<button class="bt" id="lg2">'+t.lang+'</button>'
+ +(db?'<button class="bt" id="sy">'+(user?t.sout+' ('+t.synced+(user.displayName||user.email)+')':t.sin)+'</button>':'')
+ +'<button class="bt f" id="ok">'+t.done+'</button>';
+ $('#lg2').onclick=()=>{S.lang=S.lang==='si'?'en':'si';save();render();settings()};
+ if(db)$('#sy').onclick=()=>{if(user)signOut();else signIn()};
+ $('#ok').onclick=()=>{S.cycle=Math.min(45,Math.max(21,+$('#c1').value||28));S.plen=Math.min(10,Math.max(2,+$('#c2').value||5));save();render();closeAll()};
+ open('#st')}
+
+/* ---- Firebase ---- */
+function initFB(){if(!FB.apiKey)return;const n=['app','auth','firestore'];let i=0;
+ (function nx(){if(i>=n.length)return go();const s=document.createElement('script');
+  s.src='https://www.gstatic.com/firebasejs/10.12.2/firebase-'+n[i++]+'-compat.js';s.onload=nx;document.head.appendChild(s)})()}
+let unsub=null;
+function authUI(){const lo=$('#lo');
+ if(user||localStorage.getItem('skip'))lo.classList.remove('o');else{lo.classList.add('o');$('#lb').style.visibility='visible'}}
+function signIn(){const p=new firebase.auth.GoogleAuthProvider();
+ firebase.auth().signInWithPopup(p).catch(e=>{if(e.code!=='auth/popup-closed-by-user'&&e.code!=='auth/cancelled-popup-request')firebase.auth().signInWithRedirect(p)})}
+function signOut(){firebase.auth().signOut().then(()=>{S=DEF();localStorage.removeItem('cyc');localStorage.removeItem('skip');closeAll();render()})}
+function go(){firebase.initializeApp(FB);db=firebase.firestore();
+ firebase.auth().onAuthStateChanged(u=>{user=u;if(u)localStorage.removeItem('skip');authUI();
+  if(unsub){unsub();unsub=null}if(!u)return;
+  unsub=db.doc('users/'+u.uid).onSnapshot(snap=>{if(snap.metadata.hasPendingWrites)return;
+   if(snap.exists){const c=snap.data();
+    if((c.t||0)>(S.t||0)){S=Object.assign(DEF(),c);localStorage.setItem('cyc',JSON.stringify(S));render()}
+    else if((c.t||0)<(S.t||0))db.doc('users/'+u.uid).set(S)}
+   else db.doc('users/'+u.uid).set(S)})})}
+
+$('#gr').onclick=e=>{const b=e.target.closest('.d');if(b)sheet(b.dataset.k)};
+$('#pv').onclick=()=>{view.setMonth(view.getMonth()-1);render()};
+$('#nx').onclick=()=>{view.setMonth(view.getMonth()+1);render()};
+$('#gear').onclick=settings;$('#bk').onclick=closeAll;
+$('#gl').onclick=()=>{if(db)signIn()};
+$('#sk').onclick=()=>{localStorage.setItem('skip','1');authUI()};
+if(FB.apiKey&&!localStorage.getItem('skip')){$('#lo').classList.add('o');$('#lb').style.visibility='hidden';setTimeout(()=>{if(!user)$('#lb').style.visibility='visible'},6000)}
+render();initFB();
+</script></body></html>
