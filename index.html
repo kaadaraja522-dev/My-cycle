@@ -60,7 +60,7 @@ label input{width:90px}
  <div class="lg" id="lg"></div>
 </div>
 <p class="nt" id="ds"></p>
-<div class="lo" id="lo"><img src="icon.png" alt=""><h1>Cycle Calendar</h1><p id="lt" style="color:var(--mut);margin:0"></p><div id="lb"><button class="bt f" id="gl"></button><button id="sk"></button></div></div>
+<div class="lo" id="lo"><img src="icon.png" alt=""><h1>Cycle Calendar</h1><p id="lt" style="color:var(--mut);margin:0"></p><div id="lb"><button class="bt f" id="gl"></button><button id="sk"></button></div><p id="le" style="color:#d00;font-size:13px;margin:0;max-width:340px;word-break:break-word"></p></div>
 <div class="bk" id="bk"></div>
 <div class="sh" id="sh"></div>
 <div class="sh" id="st"></div>
@@ -183,10 +183,13 @@ function initFB(){if(!FB.apiKey)return;const n=['app','auth','firestore'];let i=
 let unsub=null;
 function authUI(){const lo=$('#lo');
  if(user||localStorage.getItem('skip'))lo.classList.remove('o');else{lo.classList.add('o');$('#lb').style.visibility='visible'}}
-function signIn(){const p=new firebase.auth.GoogleAuthProvider();
- firebase.auth().signInWithPopup(p).catch(e=>{if(e.code!=='auth/popup-closed-by-user'&&e.code!=='auth/cancelled-popup-request')firebase.auth().signInWithRedirect(p)})}
+function showErr(m){$('#le').textContent=m;if(!$('#lo').classList.contains('o'))alert(m)}
+function signIn(){$('#le').textContent='';const p=new firebase.auth.GoogleAuthProvider();
+ firebase.auth().signInWithPopup(p).catch(e=>{
+  if(e.code==='auth/popup-blocked'||e.code==='auth/operation-not-supported-in-this-environment')firebase.auth().signInWithRedirect(p).catch(x=>showErr(x.code));
+  else if(e.code!=='auth/popup-closed-by-user'&&e.code!=='auth/cancelled-popup-request')showErr((e.code||'error')+' - '+(e.message||''))})}
 function signOut(){firebase.auth().signOut().then(()=>{S=DEF();localStorage.removeItem('cyc');localStorage.removeItem('skip');closeAll();render()})}
-function go(){firebase.initializeApp(FB);db=firebase.firestore();
+function go(){firebase.initializeApp(FB);db=firebase.firestore();firebase.auth().getRedirectResult().catch(e=>showErr(e.code));
  firebase.auth().onAuthStateChanged(u=>{user=u;if(u)localStorage.removeItem('skip');authUI();
   if(unsub){unsub();unsub=null}if(!u)return;
   unsub=db.doc('users/'+u.uid).onSnapshot(snap=>{if(snap.metadata.hasPendingWrites)return;
@@ -199,7 +202,7 @@ $('#gr').onclick=e=>{const b=e.target.closest('.d');if(b)sheet(b.dataset.k)};
 $('#pv').onclick=()=>{view.setMonth(view.getMonth()-1);render()};
 $('#nx').onclick=()=>{view.setMonth(view.getMonth()+1);render()};
 $('#gear').onclick=settings;$('#bk').onclick=closeAll;
-$('#gl').onclick=()=>{if(db)signIn()};
+$('#gl').onclick=()=>{if(location.protocol==='file:')showErr('Open the site from your https GitHub Pages link. Google login does not work when the file is opened directly.');else if(db)signIn();else showErr('Firebase did not load. Check the internet connection and try again.')};
 $('#sk').onclick=()=>{localStorage.setItem('skip','1');authUI()};
 if(FB.apiKey&&!localStorage.getItem('skip')){$('#lo').classList.add('o');$('#lb').style.visibility='hidden';setTimeout(()=>{if(!user)$('#lb').style.visibility='visible'},6000)}
 render();initFB();
